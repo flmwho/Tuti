@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toka 💘</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      overflow: hidden;
+      padding: 20px;
+    }
+    .card {
+      background: rgba(255,255,255,0.92);
+      padding: 30px;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 460px;
+      width: 100%;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+      position: relative;
+      z-index: 5;
+    }
+    h1 { font-size: 28px; color: #ff2d55; margin-bottom: 12px; }
+    p { color: #333; margin-bottom: 18px; font-size: 16px; line-height: 1.5; }
+    .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+    button {
+      border: none;
+      padding: 14px 22px;
+      font-size: 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.2s ease;
+      font-weight: 700;
+    }
+    #yesBtn { background: #ff2d55; color: white; }
+    #yesBtn:hover { transform: scale(1.05); }
+    #noBtn { background: #222; color: white; position: relative; }
+    #noBtn:hover { transform: scale(1.03); }
+
+    .result {
+      display: none;
+      margin-top: 18px;
+      font-size: 18px;
+      color: #111;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .editBox {
+      margin-top: 18px;
+      text-align: left;
+      background: rgba(0,0,0,0.05);
+      padding: 14px;
+      border-radius: 14px;
+      display: none;
+    }
+    .editBox label {
+      font-size: 13px;
+      color: #222;
+      font-weight: 700;
+      display: block;
+      margin: 10px 0 6px;
+    }
+    .editBox input, .editBox textarea {
+      width: 100%;
+      border: 1px solid rgba(0,0,0,0.15);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    .editActions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .smallBtn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    #editBtn { background: white; color: #111; border: 2px solid rgba(0,0,0,0.2); }
+    #saveBtn { background: #111; color: white; }
+    #resetBtn { background: #ff2d55; color: white; }
+
+    /* floating hearts */
+    .heart {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: #ff2d55;
+      transform: rotate(45deg);
+      animation: float 6s linear infinite;
+      opacity: 0.8;
+    }
+    .heart::before, .heart::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: #ff2d55;
+      border-radius: 50%;
+    }
+    .heart::before { left: -9px; top: 0; }
+    .heart::after { top: -9px; left: 0; }
+
+    @keyframes float {
+      0% { transform: translateY(100vh) rotate(45deg); opacity: 0; }
+      15% { opacity: 0.8; }
+      100% { transform: translateY(-120px) rotate(45deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1 id="titleText">Toka (Moody / Tuti), will you be my Valentine? 💘</h1>
+    <p id="mainText">
+      From your Cutie Patootie (Momen) ❤️<br>
+      I have one question… and the answer better be YES 😭💘
+    </p>
+
+    <div class="btns">
+      <button id="yesBtn">YES 😍</button>
+      <button id="noBtn">NO 😭</button>
+    </div>
+
+    <div class="result" id="result">
+      YAYYYYY 😭❤️ <br><br>
+      Toka my Moody / Tuti… I love you so much 💘<br>
+      Happy Valentine’s Day 🥺❤️
+    </div>
+
+    <div class="btns" style="margin-top: 18px;">
+      <button id="editBtn" class="smallBtn">Edit Text ✍️</button>
+    </div>
+
+    <div class="editBox" id="editBox">
+      <label>Title</label>
+      <input id="titleInput" type="text" />
+
+      <label>Main text</label>
+      <textarea id="mainInput" rows="4"></textarea>
+
+      <label>Yes message</label>
+      <textarea id="resultInput" rows="4"></textarea>
+
+      <div class="editActions">
+        <button id="saveBtn" class="smallBtn">Save 💾</button>
+        <button id="resetBtn" class="smallBtn">Reset 🔁</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const result = document.getElementById("result");
+
+    const titleText = document.getElementById("titleText");
+    const mainText = document.getElementById("mainText");
+
+    const editBtn = document.getElementById("editBtn");
+    const editBox = document.getElementById("editBox");
+
+    const titleInput = document.getElementById("titleInput");
+    const mainInput = document.getElementById("mainInput");
+    const resultInput = document.getElementById("resultInput");
+
+    const saveBtn = document.getElementById("saveBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const defaultContent = {
+      title: "Toka (Moody / Tuti), will you be my Valentine? 💘",
+      main: "From your Cutie Patootie (Momen) ❤️<br>I have one question… and the answer better be YES 😭💘",
+      result: "YAYYYYY 😭❤️ <br><br>Toka my Moody / Tuti… I love you so much 💘<br>Happy Valentine’s Day 🥺❤️"
+    };
+
+    function loadContent() {
+      const saved = JSON.parse(localStorage.getItem("valentineContent") || "null");
+      const content = saved || defaultContent;
+
+      titleText.innerHTML = content.title;
+      mainText.innerHTML = content.main;
+      result.innerHTML = content.result;
+
+      titleInput.value = content.title.replaceAll("<br>", "\n");
+      mainInput.value = content.main.replaceAll("<br>", "\n");
+      resultInput.value = content.result.replaceAll("<br>", "\n");
+    }
+
+    function saveContent() {
+      const content = {
+        title: titleInput.value,
+        main: mainInput.value.replaceAll("\n", "<br>"),
+        result: resultInput.value.replaceAll("\n", "<br>")
+      };
+      localStorage.setItem("valentineContent", JSON.stringify(content));
+      loadContent();
+    }
+
+    function resetContent() {
+      localStorage.removeItem("valentineContent");
+      loadContent();
+    }
+
+    // Make NO button run away
+    noBtn.addEventListener("mouseenter", () => {
+      const x = Math.random() * 240 - 120;
+      const y = Math.random() * 240 - 120;
+      noBtn.style.transform = `translate(${x}px, ${y}px)`;
+    });
+
+    // YES click
+    yesBtn.addEventListener("click", () => {
+      result.style.display = "block";
+      yesBtn.style.display = "none";
+      noBtn.style.display = "none";
+      burstHearts();
+    });
+
+    // Edit toggle
+    editBtn.addEventListener("click", () => {
+      editBox.style.display = editBox.style.display === "block" ? "none" : "block";
+    });
+
+    saveBtn.addEventListener("click", saveContent);
+    resetBtn.addEventListener("click", resetContent);
+
+    // Floating hearts generator
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.animationDuration = (Math.random() * 3 + 4) + "s";
+      heart.style.opacity = Math.random() * 0.6 + 0.3;
+      heart.style.transform = `rotate(45deg) scale(${Math.random() * 1.2 + 0.6})`;
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 7000);
+    }
+    setInterval(createHeart, 250);
+
+    function burstHearts() {
+      for (let i = 0; i < 30; i++) setTimeout(createHeart, i * 60);
+    }
+
+    loadContent();
+  </script>
+
+</body>
+</html>
